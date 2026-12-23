@@ -127,3 +127,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - Correct the About-page GitHub Issues link to point to the repository’s actual hyphenated path ([#6](https://github.com/CS-Next-Prep/By-Company/pull/6)) @varma1221.
+
+## [2026-12-23]
+
+### Changed
+
+- Changed the Order of Developers in the About Page @Vardhan-IMMIDI.
+
