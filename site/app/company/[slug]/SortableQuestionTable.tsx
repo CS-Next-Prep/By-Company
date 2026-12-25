@@ -139,12 +139,12 @@ export default function SortableQuestionTable({
         </span>
       </div>
 
-      <div className="question-table-wrap">
-        <table className="question-table" aria-label="Interview questions">
+      <div className="question-table-wrap company-table-wrap">
+        <table className="question-table company-question-table" aria-label="Interview questions">
           <thead>
             <tr>
               <th scope="col" className="th-num">No.</th>
-              <th scope="col">Problem</th>
+              <th scope="col" className="th-title">Problem</th>
               <th scope="col" className="th-diff">Difficulty</th>
               <th scope="col" className="th-freq">Frequency</th>
             </tr>
@@ -178,6 +178,10 @@ export default function SortableQuestionTable({
                     activateQuestion(q);
                   }
                 }}
+                onTouchCancel={() => {
+                  touchStart.current = null;
+                  touchMoved.current = false;
+                }}
                 tabIndex={0}
                 onKeyDown={e => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -191,6 +195,7 @@ export default function SortableQuestionTable({
               >
                 <td className="td-num">{q.id ?? '—'}</td>
                 <td className="td-title">
+                  <span className="mobile-q-num">{q.id != null ? `#${q.id}` : '—'}</span>
                   <span className="td-title-text">{q.title}</span>
                   {q.topics.length > 0 && (
                     <div className="question-tags" aria-label="Topic tags">
@@ -198,7 +203,7 @@ export default function SortableQuestionTable({
                     </div>
                   )}
                 </td>
-                <td><DifficultyBadge difficulty={q.difficulty} /></td>
+                <td className="td-diff"><DifficultyBadge difficulty={q.difficulty} /></td>
                 <td className="td-freq">
                   <div className="freq-bar-wrap">
                     <div className="freq-bar" aria-hidden="true">

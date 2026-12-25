@@ -581,6 +581,7 @@ button { color: inherit; }
 .question-table-wrap {
   overflow-x: auto;
   overflow-y: auto;
+  overscroll-behavior-x: contain;
   max-height: calc(100vh - 12rem);  /* fills most of the viewport; thead stays pinned at top */
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--rule-faint);
@@ -639,6 +640,8 @@ button { color: inherit; }
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+.mobile-q-num { display: none; }
 
 /* Question title — click triggers panel, not direct LeetCode link */
 .td-title-text {
@@ -1125,6 +1128,9 @@ button { color: inherit; }
 /* ── Responsive ──────────────────────────────────────────────────────────── */
 
 @media (max-width: 760px) {
+  html { scroll-padding-top: calc(var(--site-header-height, 8.5rem) + 0.5rem); }
+  .company-group, .letter-anchor { scroll-margin-top: calc(var(--site-header-height, 8.5rem) + 0.5rem); }
+
   .site-header .container {
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto;
@@ -1136,12 +1142,128 @@ button { color: inherit; }
   .search-wrap { grid-column: 2; grid-row: 1; align-self: center; }
 
   .featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* Keep all question metadata available on mobile. The table wrapper
-     provides horizontal scrolling when the full column set is wider than
-     the viewport. Header cells remain pinned to the wrapper, not the site
-     header, so rows cannot scroll behind them. */
-  .question-table thead th { top: 0; }
 
+  /* Use a single document scroll flow on mobile so the filter bar cannot get
+     trapped or sliced under the two-row sticky navbar. */
+  .company-page-body { overflow-x: clip; }
+  .question-table-wrap {
+    overflow-y: visible;
+    max-height: none;
+    overscroll-behavior-x: contain;
+  }
+  .question-table thead th {
+    position: static;
+  }
+
+  /* Fit the company question table within the viewport width on narrow
+     screens so Problem, Difficulty, and Frequency remain visible together
+     without horizontal scrolling, drift, or mid-word header clipping.
+     Keep overflow visible on the wrapper and border-collapse: separate on
+     the table so sticky column headers stay reliably frozen directly beneath
+     the two-row site header across mobile browsers. */
+  .company-table-wrap {
+    overflow: visible;
+  }
+  .company-question-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .company-question-table thead th {
+    position: sticky;
+    top: var(--site-header-height, 7.6rem);
+    z-index: 20;
+    padding: 0.7rem 0.5rem;
+    background: var(--csn-paper);
+    font-size: 0.75rem;
+    white-space: normal;
+    box-shadow: 0 -1px 0 var(--csn-paper);
+  }
+  .company-question-table thead th.th-num {
+    width: 3.25rem;
+    padding-right: 0.5rem;
+    border-top-left-radius: var(--radius);
+  }
+  .company-question-table thead th.th-diff {
+    width: 5.25rem;
+  }
+  .company-question-table thead th.th-freq {
+    width: 5.5rem;
+    border-top-right-radius: var(--radius);
+  }
+  .company-question-table tbody td {
+    padding: 0.7rem 0.5rem;
+  }
+  .company-question-table .td-num {
+    padding-right: 0.5rem !important;
+    font-size: 0.8125rem;
+  }
+  .company-question-table .td-title {
+    overflow-wrap: anywhere;
+  }
+  .company-question-table .question-row {
+    touch-action: pan-y pinch-zoom;
+  }
+  .company-question-table .freq-bar-wrap {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+  .company-question-table .freq-bar {
+    width: 3.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .company-question-table .th-num,
+  .company-question-table .td-num {
+    display: none;
+  }
+  .company-question-table .mobile-q-num {
+    display: inline;
+    margin-right: 0.35rem;
+    color: var(--ink-faint);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .company-question-table thead th.th-title,
+  .company-question-table tbody td.td-title {
+    padding-left: 0.65rem;
+  }
+  .company-question-table thead th.th-title {
+    border-top-left-radius: var(--radius);
+  }
+  .company-question-table thead th.th-diff,
+  .company-question-table tbody td.td-diff {
+    padding-inline: 0.35rem;
+  }
+  .company-question-table thead th.th-diff {
+    width: 4.8rem;
+  }
+  .company-question-table thead th.th-freq {
+    width: 5.25rem;
+    padding-inline: 0.35rem 0.65rem;
+  }
+  .company-question-table tbody td.td-freq {
+    padding-inline: 0.35rem 0.65rem;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .company-question-table .td-title-text {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .company-question-table .badge {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.75rem;
+  }
+  .company-question-table .freq-bar {
+    width: 100%;
+    max-width: 3.5rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -1152,7 +1274,7 @@ button { color: inherit; }
   .featured-card { padding-block: 0.7rem; }
   .company-row-count { min-width: auto; }
   .company-row-arrow { display: none; }
-  .question-table { min-width: 34rem; }
+  .question-table:not(.company-question-table) { min-width: 34rem; }
   .filter-count-badge { width: 100%; margin-left: 0; }
   .problem-panel { width: 100vw; }
 }
@@ -1206,7 +1328,8 @@ button { color: inherit; }
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.th-freq, .td-freq { width: 14rem; text-align: right; }
+.question-company-table .th-freq,
+.question-company-table .td-freq { width: 14rem; text-align: right; }
 .question-company-table td {
   padding: 0.65rem 0.75rem;
   border-bottom: 1px solid var(--rule-faint);
@@ -1225,13 +1348,13 @@ button { color: inherit; }
 }
 .question-company-link:hover { color: var(--csn-gold); opacity: 1; }
 
-.freq-bar-wrap {
+.question-company-table .freq-bar-wrap {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
 }
-.freq-bar {
+.question-company-table .freq-bar {
   display: inline-block;
   height: 0.4rem;
   min-width: 4px;
@@ -1240,7 +1363,7 @@ button { color: inherit; }
   border-radius: 2px;
   opacity: 0.6;
 }
-.freq-label {
+.question-company-table .freq-label {
   font-size: 0.8125rem;
   color: var(--ink-faint);
   font-variant-numeric: tabular-nums;
