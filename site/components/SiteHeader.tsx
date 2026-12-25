@@ -87,6 +87,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
   const companyFuseRef = useRef<Fuse<CompanyIndex> | null>(null);
   const questionFuseRef = useRef<Fuse<QuestionIndex> | null>(null);
   const loadingFusePromiseRef = useRef<Promise<void> | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -170,6 +171,29 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     setSelectedIndex(-1);
   }, []);
 
+  // Keep --site-header-height synced with the actual rendered header height so
+  // sticky table headers sit flush below the header across desktop and mobile.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+
+    const updateHeaderHeight = () => {
+      const height = Math.floor(header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--site-header-height', `${height}px`);
+    };
+
+    updateHeaderHeight();
+
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateHeaderHeight);
+      return () => window.removeEventListener('resize', updateHeaderHeight);
+    }
+
+    const observer = new ResizeObserver(updateHeaderHeight);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -231,7 +255,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     : undefined;
 
   return (
-    <header className="site-header" role="banner">
+    <header ref={headerRef} className="site-header" role="banner">
       <div className="container">
         <Link href="/" className="header-brand" aria-label="CS-Next ByCompany — Home">
           <span className="header-brand-lockup">

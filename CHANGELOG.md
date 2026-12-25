@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+## [2026-12-25]
+
+### Fixed
+
+- Fix mobile company question table layout and scrolling: remove nested vertical scroll on narrow viewports (`<= 760px`), keep `Problem`, `Difficulty`, and `Frequency` visible together without horizontal scrolling or mid-word header clipping, show problem numbers inline below `640px`, freeze the table column header row flush beneath the two-row sticky site header (tracking its live rendered height via `--site-header-height` in `SiteHeader`), prevent horizontal touch drift, and scope Question-page `.th-freq`/`.td-freq`/`.freq-bar` styles to `.question-company-table` ([#48](https://github.com/CS-Next-Prep/By-Company/issues/48)).
+
 ## [2026-11-04]
 
 ### Fixed
