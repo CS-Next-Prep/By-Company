@@ -44,24 +44,57 @@ fs.mkdirSync(LOGOS_DIR, { recursive: true });
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
 /**
+ * Build request headers for fetchText().
+ * Only sends GITHUB_TOKEN to https://api.github.com so credentials are never
+ * leaked to raw.githubusercontent.com or cross-origin redirects.
+ */
+function getRequestHeaders(url) {
+  const headers = {
+    'User-Agent': 'CS-Next-ByCompany-Ingest/1.0',
+    'Accept': 'text/plain,application/json,*/*',
+  };
+
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' && parsed.hostname === 'api.github.com') {
+      headers['Accept'] = 'application/vnd.github+json';
+      headers['X-GitHub-Api-Version'] = '2022-11-28';
+      const token = process.env.GITHUB_TOKEN?.trim();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    }
+  } catch {
+    // Let the HTTP client report malformed URLs.
+  }
+
+  return headers;
+}
+
+/**
  * Fetch text from a URL, following redirects.
  */
 function fetchText(url) {
   return new Promise((resolve, reject) => {
     const proto = url.startsWith('https') ? https : http;
     const req = proto.get(url, {
-      headers: {
-        'User-Agent': 'CS-Next-ByCompany-Ingest/1.0',
-        'Accept': 'text/plain,application/json,*/*',
-      },
+      headers: getRequestHeaders(url),
     }, (res) => {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        resolve(fetchText(res.headers.location));
+        const nextUrl = new URL(res.headers.location, url).href;
+        res.resume();
+        resolve(fetchText(nextUrl));
         return;
       }
       if (res.statusCode !== 200) {
         res.resume();
-        reject(new Error(`HTTP ${res.statusCode} for ${url}`));
+        const remaining = res.headers['x-ratelimit-remaining'];
+        const reset = res.headers['x-ratelimit-reset'];
+        const rateHint =
+          (res.statusCode === 403 || res.statusCode === 429) && remaining !== undefined
+            ? ` (rate-limit remaining: ${remaining}${reset ? `, reset epoch: ${reset}` : ''})`
+            : '';
+        reject(new Error(`HTTP ${res.statusCode} for ${url}${rateHint}`));
         return;
       }
       let data = '';

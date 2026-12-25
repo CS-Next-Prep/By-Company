@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+## [2026-12-25]
+
+### Fixed
+
+- Authenticate `api.github.com` requests in `scripts/ingest.mjs` using `process.env.GITHUB_TOKEN` (scoped strictly to `https://api.github.com` so tokens are never sent to other hosts or redirects), add rate-limit diagnostics on HTTP `403`/`429`, and pass read-only `secrets.GITHUB_TOKEN` in `.github/workflows/ci.yml` to prevent CI rate-limit failures.
+
 ## [2026-11-04]
 
 ### Fixed
