@@ -97,7 +97,7 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
     <div className="container compare-page">
       <h1>Compare Companies</h1>
       <p className="compare-subtitle">
-        Pick two companies to see which LeetCode problems they both ask — sorted by combined frequency.
+        Pick two companies to see which problems they both ask — so you can suffer once instead of twice.
       </p>
 
       <div className="compare-pickers">
@@ -120,11 +120,11 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
 
       {bothPicked && (
         <div className="compare-results">
-          {loading && <p className="compare-loading">Loading question data…</p>}
+          {loading && <p className="compare-loading">Consulting the archives of shared suffering…</p>}
 
           {!loading && error && (
             <p className="compare-error" role="alert">
-              Could not load question data. Check your connection and select a company again to retry.
+              Could not load question data. Enjoy this brief reprieve and select a company again to retry.
             </p>
           )}
 
@@ -142,9 +142,15 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
                 </span>
               </div>
 
+              {overlap.length >= 20 && (
+                <p className="compare-overlap-note">
+                  Apparently every company reads the same spreadsheet.
+                </p>
+              )}
+
               {overlap.length === 0 ? (
                 <p className="compare-empty">
-                  No overlapping questions found between {fullA.displayName} and {fullB.displayName}.
+                  Nothing in common between {fullA.displayName} and {fullB.displayName}. Congratulations, you get to study twice as much.
                 </p>
               ) : (
                 <div className="question-table-wrap">

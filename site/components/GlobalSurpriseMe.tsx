@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ProblemPanel from './ProblemPanel';
 import { getQuestionTopics } from '@/lib/question-topics';
+import { pickSurpriseOpener } from '@/lib/satire';
 
 type GlobalQuestion = {
   id: number;
@@ -45,7 +46,7 @@ function pickWeighted(questions: GlobalQuestion[]) {
 }
 
 export default function GlobalSurpriseMe() {
-  const [active, setActive] = useState<GlobalQuestion | null>(null);
+  const [active, setActive] = useState<{ question: GlobalQuestion; note: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -54,8 +55,11 @@ export default function GlobalSurpriseMe() {
     setError(false);
     try {
       const questions = await loadQuestions();
-      if (questions.length > 0) setActive(pickWeighted(questions));
-      else setError(true);
+      if (questions.length > 0) {
+        setActive({ question: pickWeighted(questions), note: pickSurpriseOpener() });
+      } else {
+        setError(true);
+      }
     } catch {
       setError(true);
     } finally {
@@ -65,15 +69,15 @@ export default function GlobalSurpriseMe() {
 
   const handlePanelClose = useCallback(() => setActive(null), []);
 
-  const questionTopics = active ? getQuestionTopics(active.title) : [];
-  const maxFrequency = active ? 100 : 1;
+  const activeQuestion = active?.question ?? null;
+  const questionTopics = activeQuestion ? getQuestionTopics(activeQuestion.title) : [];
+  const maxFrequency = activeQuestion ? 100 : 1;
 
   return (
     <>
       <div className="global-surprise">
         <div className="global-surprise-copy">
-          <h2>Not sure where to start?</h2>
-          <p>Let chance choose your next challenge.</p>
+          <h2>Feeling unreasonably confident?</h2>
         </div>
         <button
           type="button"
@@ -81,21 +85,27 @@ export default function GlobalSurpriseMe() {
           onClick={surpriseMe}
           disabled={loading}
           aria-busy={loading}
+          title="Statistically more likely to ruin your evening"
         >
-          {loading ? 'Loading…' : 'Surprise me'}
+          {loading ? 'Choosing your fate…' : 'Surprise me'}
         </button>
-        {error && <p className="global-surprise-error" role="alert">Could not load a random question. Please try again.</p>}
+        {error && (
+          <p className="global-surprise-error" role="alert">
+            Even the randomizer refused to hurt you. Please try again.
+          </p>
+        )}
       </div>
 
-      {active && typeof document !== 'undefined' && createPortal(
+      {active && activeQuestion && typeof document !== 'undefined' && createPortal(
         <ProblemPanel
-          questionId={active.id}
-          title={active.title}
-          difficulty={active.difficulty}
-          frequency={active.frequency}
+          questionId={activeQuestion.id}
+          title={activeQuestion.title}
+          difficulty={activeQuestion.difficulty}
+          frequency={activeQuestion.frequency}
           maxFreq={maxFrequency}
-          leetcodeUrl={active.leetcode_url}
+          leetcodeUrl={activeQuestion.leetcode_url}
           topics={questionTopics}
+          surpriseNote={active.note}
           onClose={handlePanelClose}
         />,
         document.body,

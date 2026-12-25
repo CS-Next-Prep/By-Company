@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2026-12-25]
 
+### Added
+
+- Add deadpan satirical microcopy across the site via `site/lib/satire.ts`: Surprise Me bait-and-switch notes and difficulty quips in `ProblemPanel` (plus high-frequency and company-count footnotes), witty empty states for search/filters/compare, updated Surprise Me copy, and a drier 404 page — keeping semantic markup, accessibility, static export, and the existing palette intact.
+
+## [2026-12-25]
+
 ### Fixed
 
 - Authenticate `api.github.com` requests in `scripts/ingest.mjs` using `process.env.GITHUB_TOKEN` (scoped strictly to `https://api.github.com` so tokens are never sent to other hosts or redirects), add rate-limit diagnostics on HTTP `403`/`429`, and pass read-only `secrets.GITHUB_TOKEN` in `.github/workflows/ci.yml` to prevent CI rate-limit failures ([#50](https://github.com/CS-Next-Prep/By-Company/pull/50)) @varma1221.
