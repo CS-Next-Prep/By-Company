@@ -7,6 +7,7 @@ import DifficultyBadge from '@/components/DifficultyBadge';
 import ProblemPanel from '@/components/ProblemPanel';
 import type { Question } from '@/lib/types';
 import { getQuestionTopics } from '@/lib/question-topics';
+import { pickSurpriseOpener } from '@/lib/satire';
 
 type Difficulty = 'Easy' | 'Medium' | 'Hard';
 
@@ -15,6 +16,7 @@ interface QuestionWithTopics extends Question { topics: string[] }
 interface ActiveQuestion {
   question: QuestionWithTopics;
   maxFreq: number;
+  surpriseNote?: string | null;
 }
 
 export default function SortableQuestionTable({
@@ -75,10 +77,9 @@ export default function SortableQuestionTable({
   }, [openPanel]);
 
   const surpriseMe = useCallback(() => {
-
     if (visible.length === 0) return;
     const pick = visible[Math.floor(Math.random() * visible.length)];
-    setActive({ question: pick, maxFreq });
+    setActive({ question: pick, maxFreq, surpriseNote: pickSurpriseOpener() });
   }, [visible, maxFreq]);
 
   return (
@@ -129,7 +130,7 @@ export default function SortableQuestionTable({
           className="surprise-btn"
           onClick={surpriseMe}
           onTouchEnd={e => { e.preventDefault(); surpriseMe(); }}
-          title="Open a random question"
+          title="Pick a random question to humble yourself"
         >
           Surprise me
         </button>
@@ -219,7 +220,7 @@ export default function SortableQuestionTable({
 
         {visible.length === 0 && (
           <p className="empty-table-state">
-            No questions match.{' '}
+            No questions match. Either this company is merciful, or you filtered too bravely.{' '}
             {hasFilters && (
               <button type="button" className="filter-clear"
                 onClick={() => { setDiffFilter(new Set()); setTopicFilter(new Set()); }}>
@@ -242,6 +243,7 @@ export default function SortableQuestionTable({
           leetcodeUrl={active.question.leetcode_url}
           topics={active.question.topics}
           currentCompanySlug={companySlug}
+          surpriseNote={active.surpriseNote}
           onClose={closePanel}
         />,
         document.body,

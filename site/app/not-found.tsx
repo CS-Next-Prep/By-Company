@@ -10,8 +10,8 @@ export default function NotFound() {
     <div className="container not-found-page">
       <p className="not-found-code">404</p>
       <h1>Page not found</h1>
-      <p>That company or page doesn&apos;t exist in our index.</p>
-      <Link href="/" className="not-found-link">← Back to company index</Link>
+      <p>Unlike the edge case you forgot, this page truly does not exist.</p>
+      <Link href="/" className="not-found-link">← Retreat to company index</Link>
     </div>
   );
 }

@@ -13,6 +13,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import DifficultyBadge from './DifficultyBadge';
+import { getDifficultyQuip, getCompanyCountLabel } from '@/lib/satire';
 
 interface Company {
   slug: string;
@@ -30,6 +31,7 @@ interface ProblemPanelProps {
   leetcodeUrl: string;
   topics: string[];
   currentCompanySlug?: string;
+  surpriseNote?: string | null;
   onClose: () => void;
 }
 
@@ -60,6 +62,7 @@ export default function ProblemPanel({
   leetcodeUrl,
   topics,
   currentCompanySlug,
+  surpriseNote,
   onClose,
 }: ProblemPanelProps) {
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -106,6 +109,7 @@ export default function ProblemPanel({
   }, []);
 
   const freqPct = maxFreq > 0 ? Math.round((frequency / maxFreq) * 100) : 0;
+  const difficultyQuip = getDifficultyQuip(difficulty, questionId, frequency, maxFreq);
 
   return (
     <>
@@ -140,6 +144,14 @@ export default function ProblemPanel({
           </button>
         </div>
 
+        {/* Deadpan note when opened via Surprise Me */}
+        {surpriseNote && (
+          <div className="panel-surprise-note" role="status">
+            <span className="panel-surprise-eyebrow">Surprise</span>
+            <span>{surpriseNote}</span>
+          </div>
+        )}
+
         {/* Stats row */}
         <div className="panel-stats">
           <DifficultyBadge difficulty={difficulty} />
@@ -170,12 +182,13 @@ export default function ProblemPanel({
           >
             Open on LeetCode ↗
           </a>
+          <p className="panel-quip">{difficultyQuip}</p>
         </div>
 
         {/* Companies that asked this */}
         <div className="panel-section">
           <div className="panel-section-label">
-            Asked by {loading ? '…' : `${companies.length} companies`}
+            {loading ? 'Asked by …' : getCompanyCountLabel(companies.length)}
           </div>
 
           {loading ? (

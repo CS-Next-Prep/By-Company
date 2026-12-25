@@ -384,7 +384,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
 
               {/* ── No results ──────────────────────────────────────── */}
               {query.trim() && companyResults.length === 0 && questionResults.length === 0 && ready && (
-                <div className="search-empty">No results for &ldquo;{query}&rdquo;</div>
+                <div className="search-empty">No results for &ldquo;{query}&rdquo;. Even the dataset hasn&apos;t heard of that one — lucky you.</div>
               )}
             </div>
           )}
