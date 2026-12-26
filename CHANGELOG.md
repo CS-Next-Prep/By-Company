@@ -14,6 +14,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Removed
 
+## [2026-12-26]
+
+### Added
+
+- Add frosted Capsule Nav (`CapsuleNav`), shared dual-edge spring engine (`site/lib/capsule-spring.ts`), capsule search bar styling, and `CapsuleAction` wrappers for `Surprise me` and `Open on LeetCode` using the existing palette (`#BE830E`, `#1A1410`, `#f5f5f7`, `#FFFFFF`), with `prefers-reduced-motion`, touch support, keyboard navigation, and zoom-safe equal-width header tabs.
+
+### Changed
+
+- Round the A–Z jump bar letter hover state to `999px` pills.
+
 ## [2026-12-25]
 
 ### Added
