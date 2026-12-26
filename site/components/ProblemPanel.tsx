@@ -1,19 +1,9 @@
 'use client';
 
-/**
- * ProblemPanel — slide-in right panel showing full problem details
- * and the list of companies that have asked it.
- *
- * Opened by clicking a question row in SortableQuestionTable.
- * Data for "other companies" is lazily loaded from /data/questions-index.json
- * (generated at build time) — cached in a module-level promise so repeat
- * opens never re-fetch.
- */
-
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import DifficultyBadge from './DifficultyBadge';
-import CapsuleAction from './CapsuleAction';
+import GlowButton from './GlowButton';
 import { getDifficultyQuip, getCompanyCountLabel } from '@/lib/satire';
 
 interface Company {
@@ -36,7 +26,6 @@ interface ProblemPanelProps {
   onClose: () => void;
 }
 
-// Module-level cache — loaded once per session, retried if a request fails
 let indexCache: Promise<{ questions: { id: number; companies: Company[] }[] }> | null = null;
 
 function getQuestionsIndex() {
@@ -69,14 +58,24 @@ export default function ProblemPanel({
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
 
-  // Animate out, then call onClose
   const handleClose = useCallback(() => {
+    if (closeTimerRef.current !== null) return;
     setClosing(true);
-    setTimeout(onClose, 220);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onClose();
+    }, 360);
   }, [onClose]);
 
-  // Load company data from index
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     let ignore = false;
     if (!questionId) {
@@ -96,14 +95,12 @@ export default function ProblemPanel({
     return () => { ignore = true; };
   }, [questionId]);
 
-  // Keyboard close
   useEffect(() => {
     const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') handleClose(); };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [handleClose]);
 
-  // Lock body scroll while panel is open
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = ''; };
@@ -114,22 +111,28 @@ export default function ProblemPanel({
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className={`panel-backdrop${closing ? ' closing' : ''}`}
         aria-hidden="true"
         onClick={handleClose}
       />
 
-      {/* Slide-in panel */}
+      <div
+        className={`panel-prelayers${closing ? ' closing' : ''}`}
+        aria-hidden="true"
+      >
+        <div className="panel-prelayer panel-prelayer--1" />
+        <div className="panel-prelayer panel-prelayer--2" />
+        <div className="panel-prelayer panel-prelayer--3" />
+      </div>
+
       <aside
         className={`problem-panel${closing ? ' closing' : ''}`}
         aria-label={`Problem details: ${title}`}
         role="complementary"
       >
-        {/* Header */}
         <div className="panel-header">
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div className="panel-stagger" style={{ flex: 1, minWidth: 0, '--stagger-i': 0 } as React.CSSProperties}>
             <div className="panel-problem-id">
               LeetCode {questionId ? `#${questionId}` : ''}
             </div>
@@ -145,16 +148,14 @@ export default function ProblemPanel({
           </button>
         </div>
 
-        {/* Deadpan note when opened via Surprise Me */}
         {surpriseNote && (
-          <div className="panel-surprise-note" role="status">
+          <div className="panel-surprise-note panel-stagger" style={{ '--stagger-i': 1 } as React.CSSProperties} role="status">
             <span className="panel-surprise-eyebrow">Surprise</span>
             <span>{surpriseNote}</span>
           </div>
         )}
 
-        {/* Stats row */}
-        <div className="panel-stats">
+        <div className="panel-stats panel-stagger" style={{ '--stagger-i': 2 } as React.CSSProperties}>
           <DifficultyBadge difficulty={difficulty} />
           <div className="panel-freq-wrap">
             <div className="panel-freq-bar">
@@ -164,31 +165,34 @@ export default function ProblemPanel({
           </div>
         </div>
 
-        {/* Topic tags */}
         {topics.length > 0 && (
-          <div className="panel-topics">
+          <div className="panel-topics panel-stagger" style={{ '--stagger-i': 3 } as React.CSSProperties}>
             {topics.map(t => (
               <span key={t} className="panel-topic-chip">{t}</span>
             ))}
           </div>
         )}
 
-        {/* Open on LeetCode */}
-        <div className="panel-lc-row">
-          <CapsuleAction
-            variant="gold"
+        <div className="panel-lc-row panel-stagger" style={{ '--stagger-i': 4 } as React.CSSProperties}>
+          <GlowButton
+            size="md"
+            radius={999}
+            tint="#ffffff"
+            tintOpacity={0.045}
+            blur={12}
+            textColor="#FFFFFF"
+            lineColor="#BE830E"
+            baseColor="#BF872B"
             href={leetcodeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="panel-lc-btn"
           >
             Open on LeetCode ↗
-          </CapsuleAction>
+          </GlowButton>
           <p className="panel-quip">{difficultyQuip}</p>
         </div>
 
-        {/* Companies that asked this */}
-        <div className="panel-section">
+        <div className="panel-section panel-stagger" style={{ '--stagger-i': 5 } as React.CSSProperties}>
           <div className="panel-section-label">
             {loading ? 'Asked by …' : getCompanyCountLabel(companies.length)}
           </div>
@@ -197,11 +201,12 @@ export default function ProblemPanel({
             <div className="panel-loading">Loading…</div>
           ) : (
             <div className="panel-companies">
-              {companies.map(c => (
+              {companies.map((c, idx) => (
                 <Link
                   key={c.slug}
                   href={`/company/${c.slug}/`}
-                  className={`panel-company-row${c.slug === currentCompanySlug ? ' current' : ''}`}
+                  className={`panel-company-row panel-company-stagger${c.slug === currentCompanySlug ? ' current' : ''}`}
+                  style={{ '--row-i': Math.min(idx, 10) } as React.CSSProperties}
                   onClick={handleClose}
                 >
                   <PanelLogo logo={c.logo} displayName={c.displayName} />
@@ -220,7 +225,6 @@ export default function ProblemPanel({
   );
 }
 
-/** Inline logo with monogram fallback */
 function PanelLogo({ logo, displayName }: { logo: string | null; displayName: string }) {
   const initials = displayName.split(/[\s\-]+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('');
   const [imgFailed, setImgFailed] = useState(false);

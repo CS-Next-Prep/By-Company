@@ -1,18 +1,5 @@
 'use client';
 
-/**
- * CompanyLogo — renders a company's logo or a typographic monogram fallback.
- *
- * AGENTS.md Section 3.2:
- *   - MUST show real, high-quality official logo
- *   - MUST have graceful fallback (plain typographic monogram in Ink/Gold)
- *   - MUST NOT distort or recolor logos
- *   - MUST NOT use generic icons
- *
- * This is a client component because it needs the onError handler
- * to gracefully fall back from broken logo images to the monogram.
- */
-
 interface CompanyLogoProps {
   logo: string | null;
   displayName: string;
@@ -20,7 +7,6 @@ interface CompanyLogoProps {
 }
 
 export default function CompanyLogo({ logo, displayName, size = 'sm' }: CompanyLogoProps) {
-  // Generate a 2-letter monogram from display name
   const initials = displayName
     .split(/[\s\-]+/)
     .slice(0, 2)
@@ -36,7 +22,6 @@ export default function CompanyLogo({ logo, displayName, size = 'sm' }: CompanyL
           alt={`${displayName} logo`}
           loading="lazy"
           onError={(e) => {
-            // If logo fails to load, hide the img and show monogram
             const target = e.currentTarget;
             target.style.display = 'none';
             const monogram = target.nextElementSibling;

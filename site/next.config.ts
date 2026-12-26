@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
-// Static export: site ships as pure HTML/CSS/JS — no server required.
-// AGENTS.md Section 4: "Must cost close to $0 to run"
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  agentRules: false,
   images: {
-    // Static export requires unoptimized images (no server-side image optimization)
     unoptimized: true,
   },
 };

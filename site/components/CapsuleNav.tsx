@@ -93,7 +93,7 @@ export default function CapsuleNav({
 
     pill.inert = true;
 
-    const links = Array.from(ul.querySelectorAll<HTMLAnchorElement>('.vs-capsule-nav-link'));
+    const links = Array.from(ul.querySelectorAll<HTMLAnchorElement>('.capsule-nav-link'));
     if (links.length === 0) return;
 
     const isOff = (el: HTMLAnchorElement) => el.getAttribute('aria-disabled') === 'true';
@@ -175,8 +175,11 @@ export default function CapsuleNav({
         ghost.style.opacity = go.x.toFixed(3);
 
         const hp = D > 0 ? clamp(hy.x / D, -0.2, 1) : 0;
-        bar.style.transform = `translate3d(0,${(-hy.x).toFixed(2)}px,0) scale(${(1 - 0.07 * cp.x - 0.05 * Math.max(0, hp)).toFixed(4)})`;
-        bar.style.opacity = (1 - 0.45 * Math.max(0, hp)).toFixed(3);
+        const scale = 1 - 0.07 * cp.x - 0.05 * Math.max(0, hp);
+        bar.style.transform = Math.abs(hy.x) < 0.05 && Math.abs(scale - 1) < 0.0005
+          ? ''
+          : `translate3d(0,${(-hy.x).toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
+        bar.style.opacity = Math.abs(hp) < 0.001 ? '' : (1 - 0.45 * Math.max(0, hp)).toFixed(3);
         nav.style.setProperty('--c', cp.x.toFixed(3));
         return moving;
       },
@@ -259,7 +262,7 @@ export default function CapsuleNav({
 
     const getLinkIndex = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return -1;
-      const anchor = target.closest('.vs-capsule-nav-link');
+      const anchor = target.closest('.capsule-nav-link');
       return anchor instanceof HTMLAnchorElement ? links.indexOf(anchor) : -1;
     };
 
@@ -282,6 +285,7 @@ export default function CapsuleNav({
     };
 
     const release = () => {
+      if (S.press.g === 0 && pressed === -1) return;
       S.press.g = 0;
       wakeTicker(api);
       window.clearTimeout(releaseTimer);
@@ -361,17 +365,19 @@ export default function CapsuleNav({
       lastY = y;
       lastT = now;
       const at = Number.parseFloat(nav.dataset.compactAt ?? '96');
-      S.cp.g = y > at ? 1 : 0;
+      const nextCp = y > at ? 1 : 0;
+      const cpChanged = nextCp !== S.cp.g;
+      S.cp.g = nextCp;
       if (nav.dataset.hide === 'off' || y <= Math.max(8, at * 0.5)) {
         acc = 0;
-        setHidden(false, 0);
+        if (hidden) setHidden(false, 0);
       } else if (dy) {
         if (Math.sign(dy) !== Math.sign(acc)) acc = 0;
         acc += dy;
         if (acc > 14) setHidden(true, vel);
         else if (acc < -6) setHidden(false, vel);
       }
-      wakeTicker(api);
+      if (cpChanged || nav.dataset.hide !== 'off') wakeTicker(api);
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -435,9 +441,9 @@ export default function CapsuleNav({
   }, [activeIndex]);
 
   const classes = [
-    'vs-capsule-nav',
-    light ? 'vs-capsule-nav--light' : '',
-    isStatic ? 'vs-capsule-nav--static' : '',
+    'capsule-nav',
+    light ? 'capsule-nav--light' : '',
+    isStatic ? 'capsule-nav--static' : '',
     className,
   ]
     .filter(Boolean)
@@ -452,16 +458,16 @@ export default function CapsuleNav({
       data-compact-at={String(compactAt)}
       data-scroll={scrollSelector || undefined}
     >
-      <div ref={barRef} className="vs-capsule-nav-bar">
-        <div ref={trackRef} className="vs-capsule-nav-track">
-          <span ref={ghostRef} className="vs-capsule-nav-ghost" aria-hidden="true" />
-          <span ref={shadeRef} className="vs-capsule-nav-shade" aria-hidden="true" />
-          <ul ref={ulRef} className="vs-capsule-nav-list">
+      <div ref={barRef} className="capsule-nav-bar">
+        <div ref={trackRef} className="capsule-nav-track">
+          <span ref={ghostRef} className="capsule-nav-ghost" aria-hidden="true" />
+          <span ref={shadeRef} className="capsule-nav-shade" aria-hidden="true" />
+          <ul ref={ulRef} className="capsule-nav-list">
             {items.map((item, idx) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="vs-capsule-nav-link"
+                  className="capsule-nav-link"
                   aria-current={idx === activeIndex ? 'page' : undefined}
                   aria-disabled={item.disabled ? 'true' : undefined}
                 >
@@ -470,11 +476,11 @@ export default function CapsuleNav({
               </li>
             ))}
           </ul>
-          <span ref={pillRef} className="vs-capsule-nav-pill" aria-hidden="true">
-            <ul className="vs-capsule-nav-list">
+          <span ref={pillRef} className="capsule-nav-pill" aria-hidden="true">
+            <ul className="capsule-nav-list">
               {items.map(item => (
                 <li key={item.href}>
-                  <span className="vs-capsule-nav-link">{item.label}</span>
+                  <span className="capsule-nav-link">{item.label}</span>
                 </li>
               ))}
             </ul>

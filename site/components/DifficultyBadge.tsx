@@ -1,8 +1,3 @@
-/**
- * DifficultyBadge — renders Easy/Medium/Hard with semantic color coding.
- * AGENTS.md Section 4: "difficulty color-coding used for meaning, never decoration"
- */
-
 type Difficulty = 'Easy' | 'Medium' | 'Hard' | 'Unknown' | string;
 
 interface DifficultyBadgeProps {

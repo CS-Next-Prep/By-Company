@@ -1,9 +1,3 @@
-/**
- * Data loading utilities — read the static JSON file built by the ingest script.
- * These functions run only at build time (Next.js static generation).
- * AGENTS.md Section 5: "the site must ship with pre-built data — never fetch external data at request time"
- */
-
 import fs from 'fs';
 import path from 'path';
 import type { CompaniesData, Company, CompanyIndex, QuestionIndex } from './types';
@@ -16,7 +10,6 @@ export function loadData(): CompaniesData {
   if (_cache) return _cache;
   
   if (!fs.existsSync(DATA_FILE)) {
-    // Return empty structure if ingest hasn't run yet (dev mode before first ingest)
     console.warn('[data] companies.json not found — run: node scripts/ingest.mjs');
     return {
       generatedAt: new Date().toISOString(),
@@ -64,19 +57,11 @@ export function getDataMeta(): { generatedAt: string; source: string; sourceDate
 
 let _questionIndexCache: QuestionIndex[] | null = null;
 
-/**
- * Builds a cross-company question index from companies.json.
- * Each entry contains the question's id, title, difficulty, leetcode_url, and the companies
- * that asked it (sorted by frequency desc).
- *
- * This runs at build time only (static generation).
- */
 export function getAllQuestionsIndex(): QuestionIndex[] {
   if (_questionIndexCache) return _questionIndexCache;
 
   const data = loadData();
 
-  // Accumulate per-question data across all companies
   const questionMap = new Map<number, QuestionIndex>();
 
   for (const company of data.companies) {
@@ -101,7 +86,6 @@ export function getAllQuestionsIndex(): QuestionIndex[] {
     }
   }
 
-  // Sort each question's company list by frequency desc, then set companyCount
   const result: QuestionIndex[] = [];
   for (const entry of questionMap.values()) {
     entry.companies.sort((a, b) => b.frequency - a.frequency);
@@ -109,15 +93,11 @@ export function getAllQuestionsIndex(): QuestionIndex[] {
     result.push(entry);
   }
 
-  // Sort questions by company count desc (most cross-company first) for stable UX
   result.sort((a, b) => b.companyCount - a.companyCount);
   _questionIndexCache = result;
   return _questionIndexCache;
 }
 
-/**
- * Returns a single question index entry by id, or undefined if not found.
- */
 export function getQuestion(id: number): QuestionIndex | undefined {
   return getAllQuestionsIndex().find(q => q.id === id);
 }
