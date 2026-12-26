@@ -1,10 +1,3 @@
-/**
- * Company page — every question reported for one company.
- *
- * The page remains a static route. Sorting and filters are progressive
- * enhancements over the semantic table rendered below.
- */
-
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';

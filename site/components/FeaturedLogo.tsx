@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * FeaturedLogo — larger logo variant for the featured companies grid on home page.
- * Uses a 3×3rem box with img fallback to monogram on error.
- */
-
 interface FeaturedLogoProps {
   logo: string | null;
   displayName: string;

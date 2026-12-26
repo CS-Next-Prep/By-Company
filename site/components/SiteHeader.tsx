@@ -1,18 +1,5 @@
 'use client';
 
-/**
- * SiteHeader — unified search for companies AND questions.
- *
- * Issue #21: extend company search to also search question titles.
- * - No UI change to the search bar (same input, no tabs).
- * - Dropdown gains a second "Questions" section below the existing Companies section.
- * - Each question result shows: id, title, difficulty badge, and company count.
- * - Selecting a question navigates to /question/[id]/.
- * - Full arrow-key navigation across both sections.
- *
- * Compare page added to nav.
- */
-
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -50,7 +37,6 @@ const MAX_COMPANY_RESULTS = 5;
 const MAX_QUESTION_RESULTS = 5;
 const MAX_COMPANIES_SHOWN_PER_Q = 3;
 
-// Module-level cache so questions index is downloaded at most once per session (retried on failure)
 let questionsCache: Promise<QuestionIndex[]> | null = null;
 
 function fetchQuestionsIndex(): Promise<QuestionIndex[]> {
@@ -90,7 +76,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [ready, setReady] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [hideNavOnScroll, setHideNavOnScroll] = useState(true);
 
   const companyFuseRef = useRef<Fuse<CompanyIndex> | null>(null);
   const questionFuseRef = useRef<Fuse<QuestionIndex> | null>(null);
@@ -180,16 +165,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
   }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia('(max-width: 760px)');
-    const syncHide = () => setHideNavOnScroll(!mq.matches);
-    syncHide();
-    mq.addEventListener('change', syncHide);
-    return () => mq.removeEventListener('change', syncHide);
-  }, []);
-
-  // Keep --site-header-height synced with the actual rendered header height so
-  // sticky table headers sit flush below the header across desktop and mobile.
-  useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
 
@@ -210,7 +185,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (
@@ -225,7 +199,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Scroll active item into view when selectedIndex changes
   useEffect(() => {
     if (selectedIndex < 0 || !dropdownRef.current) return;
     const activeEl = dropdownRef.current.querySelector<HTMLElement>('[aria-selected="true"]');
@@ -274,6 +247,15 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     <header ref={headerRef} className="site-header" role="banner">
       <div className="container">
         <Link href="/" className="header-brand" aria-label="CS-Next ByCompany — Home">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.svg"
+            alt=""
+            width={28}
+            height={33}
+            className="header-brand-logo"
+            aria-hidden="true"
+          />
           <span className="header-brand-lockup">
             <span className="header-brand-text">ByCompany</span>
             <span className="header-brand-sub">by CS-Next</span>
@@ -324,7 +306,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
               role="listbox"
               aria-label="Search results"
             >
-              {/* ── Companies section ────────────────────────────────── */}
               {companyResults.length > 0 && (
                 <>
                   <div className="search-section-header">Companies</div>
@@ -350,7 +331,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
                 </>
               )}
 
-              {/* ── Questions section ────────────────────────────────── */}
               {questionResults.length > 0 && (
                 <>
                   <div className="search-section-header">Questions</div>
@@ -368,7 +348,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
                         onClick={closeSearch}
                         onMouseEnter={() => setSelectedIndex(globalIdx)}
                       >
-                        {/* Title row */}
                         <div className="q-result-title-link">
                           <span className="q-result-id">#{q.id}</span>
                           <span className="q-result-title">{highlightMatch(q.title, query.trim())}</span>
@@ -377,7 +356,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
                             {q.companyCount} {q.companyCount === 1 ? 'company' : 'companies'}
                           </span>
                         </div>
-                        {/* Companies row */}
                         <div className="q-result-companies">
                           <span className="q-result-companies-label">Asked by:</span>
                           {q.companies.slice(0, MAX_COMPANIES_SHOWN_PER_Q).map((c, i) => (
@@ -398,7 +376,6 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
                 </>
               )}
 
-              {/* ── No results ──────────────────────────────────────── */}
               {query.trim() && companyResults.length === 0 && questionResults.length === 0 && ready && (
                 <div className="search-empty">No results for &ldquo;{query}&rdquo;. Even the dataset hasn&apos;t heard of that one — lucky you.</div>
               )}
@@ -421,7 +398,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
           className="header-nav-capsule"
           light
           isStatic
-          hideOnScroll={hideNavOnScroll}
+          hideOnScroll={false}
           compactAt={96}
         />
       </div>

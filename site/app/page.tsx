@@ -1,13 +1,10 @@
-/**
- * Home page — featured companies + A–Z company index.
- */
-
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getAllCompanies } from '@/lib/data';
 import CompanyLogo from '@/components/CompanyLogo';
 import FeaturedLogo from '@/components/FeaturedLogo';
 import GlobalSurpriseMe from '@/components/GlobalSurpriseMe';
+import HeroCursor from '@/components/HeroCursor';
 
 export const metadata: Metadata = {
   title: 'ByCompany — CS-Next',
@@ -37,12 +34,12 @@ export default function HomePage() {
   return (
     <div className="container home-shell">
       <section className="home-hero" aria-labelledby="home-title">
-        <h1 id="home-title">Pick a company and see what they&apos;ve asked.</h1>
+        <h1 id="home-title" data-hero-cursor="">Pick a company and see what they&apos;ve asked.</h1>
+        <HeroCursor targetSelector="#home-title" />
       </section>
 
       <GlobalSurpriseMe />
 
-      {/* Featured companies */}
       <section className="featured-section" aria-labelledby="featured-heading">
         <div className="section-heading-row">
           <h2 id="featured-heading">Featured Companies</h2>
@@ -65,7 +62,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* A–Z navigation — bigger letters via CSS */}
       <nav className="letter-index" aria-label="Jump to letter">
         <span className="letter-index-label">A–Z</span>
         {letters.map(letter => (
@@ -79,7 +75,6 @@ export default function HomePage() {
         <p className="noscript-note">Search requires JavaScript. Browse the A–Z list below.</p>
       </noscript>
 
-      {/* Full A–Z company list */}
       <section className="company-table-section" aria-label="Company index">
         {letters.map(letter => (
           <div key={letter} className="company-group">

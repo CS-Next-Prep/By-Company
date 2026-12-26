@@ -56,7 +56,6 @@ function runTest(name, dataFiles, expectedToFail) {
   }
 }
 
-// 1. Negative questionCount in companies-index.json
 runTest('Negative questionCount', {
   companies: { companies: [] },
   companiesIndex: {
@@ -65,7 +64,6 @@ runTest('Negative questionCount', {
   questionsIndex: { questions: [] }
 }, true);
 
-// 2. Empty slug in companies-index.json
 runTest('Empty slug string', {
   companies: { companies: [] },
   companiesIndex: {
@@ -74,7 +72,6 @@ runTest('Empty slug string', {
   questionsIndex: { questions: [] }
 }, true);
 
-// 3. Null entry in questions-index.json array
 runTest('Null question in questions-index.json', {
   companies: { companies: [] },
   companiesIndex: { companies: [] },
@@ -83,7 +80,6 @@ runTest('Null question in questions-index.json', {
   }
 }, true);
 
-// 4. Missing company reference in questions-index.json
 runTest('Company reference does not exist in validSlugs', {
   companies: { companies: [] },
   companiesIndex: {
@@ -94,13 +90,12 @@ runTest('Company reference does not exist in validSlugs', {
       {
         id: 1,
         title: 'Two Sum',
-        companies: [{ slug: 'facebook' }] // facebook is not in companiesIndex
+        companies: [{ slug: 'facebook' }]
       }
     ]
   }
 }, true);
 
-// 5. Empty companies array in questions-index.json
 runTest('Empty companies array in questions-index.json', {
   companies: { companies: [] },
   companiesIndex: { companies: [] },
@@ -124,7 +119,6 @@ const validGlobalSurprise = {
   ]
 };
 
-// 6. Missing questions array in global-surprise.json
 runTest('Missing questions array in global-surprise.json', {
   companies: { companies: [] },
   companiesIndex: { companies: [] },
@@ -132,7 +126,6 @@ runTest('Missing questions array in global-surprise.json', {
   globalSurprise: {}
 }, true);
 
-// 7. Invalid finalWeight in global-surprise.json
 runTest('Invalid finalWeight in global-surprise.json', {
   companies: { companies: [] },
   companiesIndex: { companies: [] },
@@ -142,7 +135,6 @@ runTest('Invalid finalWeight in global-surprise.json', {
   }
 }, true);
 
-// 8. Valid global-surprise.json case
 runTest('Valid global-surprise.json should pass', {
   companies: { companies: [] },
   companiesIndex: { companies: [] },
@@ -150,7 +142,6 @@ runTest('Valid global-surprise.json should pass', {
   globalSurprise: validGlobalSurprise
 }, false);
 
-// 9. Valid case
 runTest('Valid data should pass', {
   companies: {
     companies: [
@@ -178,4 +169,4 @@ runTest('Valid data should pass', {
 }, false);
 
 fs.rmSync(tempDir, { recursive: true, force: true });
-console.log('\n🎉 All tests passed successfully!');
+console.log('\nAll tests passed successfully.');

@@ -1,0 +1,116 @@
+.glow-button {
+  --gb-radius: 999px;
+  --gb-tint: #ffffff;
+  --gb-tint-opacity: 0.045;
+  --gb-blur: 12px;
+  --gb-text-color: #F5F5F7;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0;
+  border: 0;
+  border-radius: var(--gb-radius);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--gb-text-color);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--gb-tint) calc(var(--gb-tint-opacity) * 100%), transparent);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(var(--gb-blur));
+  backdrop-filter: blur(var(--gb-blur));
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glow-button:hover {
+  color: var(--gb-text-color);
+  opacity: 1;
+}
+
+.glow-button[data-no-webgl="true"] {
+  box-shadow: inset 0 0 0 1px rgba(190, 131, 14, 0.48), 0 10px 24px -14px rgba(0, 0, 0, 0.55);
+}
+
+.glow-button[data-no-webgl="true"]:hover {
+  box-shadow: inset 0 0 0 1px rgba(190, 131, 14, 0.85), 0 0 22px -6px rgba(190, 131, 14, 0.42);
+}
+
+.glow-button:active {
+  transform: scale(0.97);
+}
+
+.glow-button:focus-visible {
+  outline: 2px solid #BE830E;
+  outline-offset: 3px;
+}
+
+.glow-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.glow-button:disabled:active {
+  transform: none;
+}
+
+.glow-button--sm {
+  padding: 0.5rem 1.15rem;
+  font-size: 0.875rem;
+}
+
+.glow-button--md {
+  padding: 0.68rem 1.35rem;
+  font-size: 0.9375rem;
+}
+
+.glow-button--lg {
+  padding: 18px 38px;
+  font-size: 1.125rem;
+}
+
+.glow-button__light {
+  position: absolute;
+  inset: -24px;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  pointer-events: none;
+}
+
+.glow-button__label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.global-surprise-btn,
+.company-surprise-btn {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .glow-button {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.055);
+  }
+}
+
+@media (max-width: 38rem) {
+  .global-surprise-btn {
+    margin-left: 0;
+  }
+}
