@@ -13,6 +13,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import DifficultyBadge from './DifficultyBadge';
+import CapsuleAction from './CapsuleAction';
 import { getDifficultyQuip, getCompanyCountLabel } from '@/lib/satire';
 
 interface Company {
@@ -174,14 +175,15 @@ export default function ProblemPanel({
 
         {/* Open on LeetCode */}
         <div className="panel-lc-row">
-          <a
+          <CapsuleAction
+            variant="gold"
             href={leetcodeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="panel-lc-btn"
           >
             Open on LeetCode ↗
-          </a>
+          </CapsuleAction>
           <p className="panel-quip">{difficultyQuip}</p>
         </div>
 

@@ -498,7 +498,7 @@ button { color: inherit; }
 .letter-index a {
   min-width: 2rem;
   padding: 0.3rem 0.4rem;
-  border-radius: var(--radius);
+  border-radius: 999px;
   color: var(--csn-gold);
   font-size: 0.9375rem;
   font-weight: 600;

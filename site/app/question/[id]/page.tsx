@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { getQuestion, getAllQuestionIds } from '@/lib/data';
 import CompanyLogo from '@/components/CompanyLogo';
 import DifficultyBadge from '@/components/DifficultyBadge';
+import CapsuleAction from '@/components/CapsuleAction';
 import { getQuestionTopics } from '@/lib/question-topics';
 
 interface PageProps {
@@ -78,15 +79,15 @@ export default async function QuestionPage({ params }: PageProps) {
                   </span>
                 </p>
                 {question.leetcode_url && (
-                  <a
+                  <CapsuleAction
+                    variant="gold"
                     href={question.leetcode_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="panel-lc-btn"
-                    style={{ fontSize: '0.8125rem', padding: '0.35rem 0.75rem' }}
+                    className="panel-lc-btn panel-lc-btn--compact"
                   >
                     Open on LeetCode ↗
-                  </a>
+                  </CapsuleAction>
                 )}
               </div>
             </div>
