@@ -19,7 +19,14 @@ import { usePathname, useRouter } from 'next/navigation';
 import type Fuse from 'fuse.js';
 import CompanyLogo from './CompanyLogo';
 import DifficultyBadge from './DifficultyBadge';
+import CapsuleNav, { type CapsuleNavItem } from './CapsuleNav';
 import type { CompanyIndex, QuestionIndex } from '@/lib/types';
+
+const NAV_ITEMS: readonly CapsuleNavItem[] = [
+  { href: '/', label: 'Companies' },
+  { href: '/compare/', label: 'Compare' },
+  { href: '/about/', label: 'About' },
+];
 
 interface RawQuestionCompany {
   slug: string;
@@ -83,6 +90,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [ready, setReady] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [hideNavOnScroll, setHideNavOnScroll] = useState(true);
 
   const companyFuseRef = useRef<Fuse<CompanyIndex> | null>(null);
   const questionFuseRef = useRef<Fuse<QuestionIndex> | null>(null);
@@ -169,6 +177,14 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
     setCompanyResults([]);
     setQuestionResults([]);
     setSelectedIndex(-1);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 760px)');
+    const syncHide = () => setHideNavOnScroll(!mq.matches);
+    syncHide();
+    mq.addEventListener('change', syncHide);
+    return () => mq.removeEventListener('change', syncHide);
   }, []);
 
   // Keep --site-header-height synced with the actual rendered header height so
@@ -390,17 +406,24 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
           )}
         </div>
 
-        <nav className="header-nav" aria-label="Site navigation">
-          <Link href="/" className={pathname === '/' ? 'active' : ''} aria-current={pathname === '/' ? 'page' : undefined}>
-            Companies
-          </Link>
-          <Link href="/compare/" className={pathname.startsWith('/compare') ? 'active' : ''} aria-current={pathname.startsWith('/compare') ? 'page' : undefined}>
-            Compare
-          </Link>
-          <Link href="/about/" className={pathname === '/about/' ? 'active' : ''} aria-current={pathname === '/about/' ? 'page' : undefined}>
-            About
-          </Link>
-        </nav>
+        <CapsuleNav
+          items={NAV_ITEMS}
+          activeIndex={
+            pathname === '/'
+              ? 0
+              : pathname.startsWith('/compare')
+                ? 1
+                : pathname.startsWith('/about')
+                  ? 2
+                  : -1
+          }
+          ariaLabel="Site navigation"
+          className="header-nav-capsule"
+          light
+          isStatic
+          hideOnScroll={hideNavOnScroll}
+          compactAt={96}
+        />
       </div>
     </header>
   );

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 
 import DifficultyBadge from '@/components/DifficultyBadge';
 import ProblemPanel from '@/components/ProblemPanel';
+import CapsuleAction from '@/components/CapsuleAction';
 import type { Question } from '@/lib/types';
 import { getQuestionTopics } from '@/lib/question-topics';
 import { pickSurpriseOpener } from '@/lib/satire';
@@ -125,7 +126,8 @@ export default function SortableQuestionTable({
         )}
 
         {/* Surprise Me — opens a random question from the current filtered list */}
-        <button
+        <CapsuleAction
+          variant="gold"
           type="button"
           className="surprise-btn"
           onClick={surpriseMe}
@@ -133,7 +135,7 @@ export default function SortableQuestionTable({
           title="Pick a random question to humble yourself"
         >
           Surprise me
-        </button>
+        </CapsuleAction>
 
         <span className="filter-count-badge" aria-live="polite">
           {visible.length} of {questions.length}

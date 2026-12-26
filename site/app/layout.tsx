@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./capsule-nav.css";
 import SiteHeader from "@/components/SiteHeader";
 import { getAllCompanies } from "@/lib/data";
 
