@@ -5,10 +5,10 @@ import { isLowPowerDevice } from '@/lib/perf';
 import './AmbientBackdrop.css';
 
 const MAX_COLORS = 8;
-const MAX_STIRS = 24;
+const MAX_STIRS = 8;
 const MAX_TWIRLS = 4;
-const STIR_LIFE = 1.3;
-const STIR_STEP = 0.06;
+const STIR_LIFE = 0.9;
+const STIR_STEP = 0.055;
 const TWIRL_LIFE = 2.6;
 const INTRO_SECONDS = 1.6;
 const DEFAULT_COLORS = ['#050505', '#0b1021', '#1e1128', '#3d2610', '#8c5618', '#BE830E', '#27445c'];
@@ -38,9 +38,11 @@ uniform float uSoftness;
 uniform float uFlow;
 uniform float uScale;
 uniform float uSilk;
-uniform vec4 uStir[24];
-uniform float uStirWeight[24];
+uniform vec4 uStir[8];
+uniform float uStirWeight[8];
+uniform int uStirCount;
 uniform vec4 uTwirl[4];
+uniform int uTwirlCount;
 uniform vec2 uSeed;
 uniform float uContrast;
 uniform float uSaturation;
@@ -115,17 +117,24 @@ vec3 encode(vec3 c) {
 
 void main() {
   vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-  for (int i = 0; i < 24; i++) {
+  for (int i = 0; i < 8; i++) {
+    if (i >= uStirCount) break;
     float w = uStirWeight[i];
     if (w <= 0.0) continue;
     vec2 d = p - uStir[i].xy;
-    p -= uStir[i].zw * w * exp(-dot(d, d) / 0.045);
+    float dd = dot(d, d);
+    if (dd >= 0.25) continue;
+    p -= uStir[i].zw * w * exp(-dd / 0.045);
   }
   for (int i = 0; i < 4; i++) {
+    if (i >= uTwirlCount) break;
     float angle = uTwirl[i].z;
     if (angle == 0.0) continue;
     vec2 d = p - uTwirl[i].xy;
-    float a = angle * exp(-dot(d, d) / (uTwirl[i].w * uTwirl[i].w));
+    float r2 = uTwirl[i].w * uTwirl[i].w;
+    float dd = dot(d, d);
+    if (dd >= r2 * 5.0) continue;
+    float a = angle * exp(-dd / r2);
     float c = cos(a);
     float s = sin(a);
     p = uTwirl[i].xy + mat2(c, -s, s, c) * d;
@@ -428,7 +437,7 @@ export default function AmbientBackdrop({
     const lowPower = isLowPowerDevice();
     const frameInterval = lowPower ? 42 : 33;
     const fieldDivisor = lowPower ? 4 : 3;
-    const view = { width: 1, height: 1, ratio: 1 };
+    const view = { width: 1, height: 1, ratio: 1, left: 0, top: 0 };
     const ramp = new Float32Array(MAX_COLORS * 3);
     const stirs = new Float32Array(MAX_STIRS * 4);
     const stirWeights = new Float32Array(MAX_STIRS);
@@ -436,6 +445,8 @@ export default function AmbientBackdrop({
     const trail: StirSample[] = [];
     const spins: SpinSample[] = [];
     const pointer = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, vx: 0, inside: false, fresh: true };
+    let stirCount = 0;
+    let twirlCount = 0;
     let paletteKey = '';
     let time = 0;
     let introClock = settingsRef.current.intro && !(reduceQuery?.matches ?? false) ? 0 : 1;
@@ -489,7 +500,9 @@ export default function AmbientBackdrop({
       gl.uniform1f(fu.uSilk, s.silk);
       gl.uniform4fv(fu.uStir, stirs);
       gl.uniform1fv(fu.uStirWeight, stirWeights);
+      gl.uniform1i(fu.uStirCount, stirCount);
       gl.uniform4fv(fu.uTwirl, twirls);
+      gl.uniform1i(fu.uTwirlCount, twirlCount);
       gl.uniform2f(fu.uSeed, s.variation * 3.17, s.variation * 1.91);
       gl.uniform1f(fu.uContrast, s.contrast);
       gl.uniform1f(fu.uSaturation, s.saturation);
@@ -510,6 +523,9 @@ export default function AmbientBackdrop({
 
     const resize = () => {
       const s = settingsRef.current;
+      const rect = container.getBoundingClientRect();
+      view.left = rect.left;
+      view.top = rect.top;
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
       const maxRatio = lowPower || view.width <= 760 ? 0.65 : 1;
@@ -564,12 +580,9 @@ export default function AmbientBackdrop({
         head.done = true;
       }
       while (trail.length && trail[trail.length - 1].age > STIR_LIFE) trail.pop();
-      for (let i = 0; i < MAX_STIRS; i++) {
+      stirCount = trail.length;
+      for (let i = 0; i < stirCount; i++) {
         const sample = trail[i];
-        if (!sample) {
-          stirWeights[i] = 0;
-          continue;
-        }
         const fade = 1 - sample.age / STIR_LIFE;
         const cap = Math.min(1, 2.2 / Math.max(Math.hypot(sample.vx, sample.vy), 0.001));
         stirs.set([sample.x, sample.y, sample.vx * cap, sample.vy * cap], i * 4);
@@ -579,12 +592,9 @@ export default function AmbientBackdrop({
         spin.age += dt;
       });
       while (spins.length && spins[spins.length - 1].age > TWIRL_LIFE) spins.pop();
-      for (let i = 0; i < MAX_TWIRLS; i++) {
+      twirlCount = spins.length;
+      for (let i = 0; i < twirlCount; i++) {
         const spin = spins[i];
-        if (!spin) {
-          twirls[i * 4 + 2] = 0;
-          continue;
-        }
         const k = spin.age / TWIRL_LIFE;
         const envelope = Math.min(1, spin.age / 0.18) * (1 - k) * (1 - k);
         twirls.set([spin.x, spin.y, spin.direction * 2.4 * envelope, 0.16 + 0.1 * Math.min(1, spin.age / 0.5)], i * 4);
@@ -595,7 +605,8 @@ export default function AmbientBackdrop({
       raf = 0;
       if (!visible || document.hidden) return;
       const staticMode = isStaticMode();
-      if (!staticMode && last && now - last < frameInterval) {
+      const interacting = trail.length > 0 || spins.length > 0;
+      if (!staticMode && !interacting && last && now - last < frameInterval) {
         raf = window.requestAnimationFrame(frame);
         return;
       }
@@ -622,9 +633,8 @@ export default function AmbientBackdrop({
     }
 
     const locate = (event: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / Math.max(1, rect.width);
-      const y = 1 - (event.clientY - rect.top) / Math.max(1, rect.height);
+      const x = (event.clientX - view.left) / Math.max(1, view.width);
+      const y = 1 - (event.clientY - view.top) / Math.max(1, view.height);
       pointer.inside = x >= 0 && x <= 1 && y >= 0 && y <= 1;
       pointer.x = x;
       pointer.y = y;
