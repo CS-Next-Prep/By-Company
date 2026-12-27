@@ -251,14 +251,14 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
           <img
             src="/logo.svg"
             alt=""
-            width={28}
-            height={33}
+            width={29}
+            height={34}
             className="header-brand-logo"
             aria-hidden="true"
           />
           <span className="header-brand-lockup">
             <span className="header-brand-text">ByCompany</span>
-            <span className="header-brand-sub">by CS-Next</span>
+            <span className="header-brand-sub">By CS-Next</span>
           </span>
         </Link>
 
