@@ -227,7 +227,7 @@ html.js-reveal .question-company-table.is-revealed {
 .header-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.42rem;
   color: var(--csn-white);
   white-space: nowrap;
 }
@@ -236,7 +236,7 @@ html.js-reveal .question-company-table.is-revealed {
 .header-brand-logo {
   display: block;
   width: auto;
-  height: 2.125rem;
+  height: 1.875rem;
   flex-shrink: 0;
 }
 
@@ -245,8 +245,8 @@ html.js-reveal .question-company-table.is-revealed {
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  height: 2.125rem;
-  gap: 0.1875rem;
+  gap: 0.25rem;
+  transform: translateY(-0.075rem);
 }
 
 .header-brand-text {
@@ -254,7 +254,7 @@ html.js-reveal .question-company-table.is-revealed {
   color: var(--csn-white);
   font-size: 1.1875rem;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1;
   letter-spacing: -0.025em;
   transition: color 220ms var(--expo-out);
 }
@@ -262,6 +262,7 @@ html.js-reveal .question-company-table.is-revealed {
 
 .header-brand-sub {
   display: block;
+  padding-left: 0.04rem;
   color: var(--csn-gold);
   font-size: 0.6875rem;
   line-height: 1;
@@ -1605,11 +1606,11 @@ html.js-reveal .question-company-table.is-revealed {
 @media (max-width: 480px) {
   .container { width: min(100% - 1.25rem, 76rem); }
   .site-header .container { gap: 0.55rem; }
-  .header-brand { gap: 0.45rem; }
-  .header-brand-logo { width: auto; height: 1.875rem; }
-  .header-brand-lockup { height: 1.875rem; gap: 0.125rem; }
+  .header-brand { gap: 0.35rem; }
+  .header-brand-logo { width: auto; height: 1.625rem; }
+  .header-brand-lockup { gap: 0.1875rem; transform: translateY(-0.0625rem); }
   .header-brand-text { font-size: 1.05rem; }
-  .header-brand-sub { font-size: 0.625rem; letter-spacing: 0.03em; }
+  .header-brand-sub { padding-left: 0.035rem; font-size: 0.625rem; letter-spacing: 0.03em; }
   .q-result-title-link { flex-wrap: wrap; }
   .about-page { padding-top: 2.25rem; }
   .about-lead { font-size: 0.975rem; }

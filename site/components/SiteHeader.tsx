@@ -251,8 +251,8 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
           <img
             src="/logo.svg"
             alt=""
-            width={29}
-            height={34}
+            width={26}
+            height={30}
             className="header-brand-logo"
             aria-hidden="true"
           />
