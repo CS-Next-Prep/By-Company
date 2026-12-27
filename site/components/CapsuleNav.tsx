@@ -365,7 +365,7 @@ export default function CapsuleNav({
       lastY = y;
       lastT = now;
       const at = Number.parseFloat(nav.dataset.compactAt ?? '96');
-      const nextCp = y > at ? 1 : 0;
+      const nextCp = at > 0 && y > at ? 1 : 0;
       const cpChanged = nextCp !== S.cp.g;
       S.cp.g = nextCp;
       if (nav.dataset.hide === 'off' || y <= Math.max(8, at * 0.5)) {

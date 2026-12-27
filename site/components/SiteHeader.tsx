@@ -399,7 +399,7 @@ export default function SiteHeader({ companies }: SiteHeaderProps) {
           light
           isStatic
           hideOnScroll={false}
-          compactAt={96}
+          compactAt={0}
         />
       </div>
     </header>

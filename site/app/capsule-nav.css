@@ -73,10 +73,21 @@
   min-width: max-content;
   flex-shrink: 0;
 }
+.site-header .capsule-nav-bar {
+  height: 2.35rem;
+  align-items: center;
+}
 .site-header .capsule-nav-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(max-content, 1fr));
   gap: 4px;
+}
+.site-header .capsule-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(2.35rem - 8px);
+  padding-block: 0;
 }
 
 @media (min-width: 761px) and (max-width: 960px) {
