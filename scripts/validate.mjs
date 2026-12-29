@@ -28,7 +28,6 @@ function checkExists(filePath) {
 
 const validSlugs = new Set();
 
-// 1. Validate companies.json (Main Source Data)
 console.log('--- Validating companies.json ---');
 if (checkExists(COMPANIES_FILE)) {
   let data;
@@ -105,7 +104,6 @@ if (checkExists(COMPANIES_FILE)) {
   }
 }
 
-// 2. Validate companies-index.json (Generated Data)
 console.log('--- Validating companies-index.json ---');
 if (checkExists(COMPANIES_INDEX_FILE)) {
   let data;
@@ -143,7 +141,6 @@ if (checkExists(COMPANIES_INDEX_FILE)) {
   }
 }
 
-// 3. Validate questions-index.json (Generated Data)
 console.log('--- Validating questions-index.json ---');
 if (checkExists(QUESTIONS_INDEX_FILE)) {
   let data;
@@ -173,7 +170,6 @@ if (checkExists(QUESTIONS_INDEX_FILE)) {
         ) {
           reportError(`questions-index.json -> Question at index ${i} missing/invalid required fields (id, title, companies array). Data: ${JSON.stringify(q).substring(0, 100)}...`);
         } else {
-          // Check that every company reference exists in companies-index.json
           q.companies.forEach(companyRef => {
             if (!companyRef || typeof companyRef !== 'object') {
               reportError(`questions-index.json -> Question '${q.title}' has a malformed company reference.`);
@@ -189,7 +185,6 @@ if (checkExists(QUESTIONS_INDEX_FILE)) {
   }
 }
 
-// 4. Validate global Surprise Me index (Generated Data)
 console.log('--- Validating global-surprise.json ---');
 if (checkExists(GLOBAL_SURPRISE_FILE)) {
   let data;

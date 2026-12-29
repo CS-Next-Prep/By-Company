@@ -1,20 +1,10 @@
-/**
- * Question page — lists all companies that asked a specific LeetCode problem,
- * sorted by frequency (highest first).
- *
- * Route: /question/[id]/
- * Statically generated at build time from companies.json.
- *
- * Issue #21: selecting a question in the search dropdown navigates here.
- */
-
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getQuestion, getAllQuestionIds } from '@/lib/data';
 import CompanyLogo from '@/components/CompanyLogo';
 import DifficultyBadge from '@/components/DifficultyBadge';
-import CapsuleAction from '@/components/CapsuleAction';
+import GlowButton from '@/components/GlowButton';
 import { getQuestionTopics } from '@/lib/question-topics';
 
 interface PageProps {
@@ -46,7 +36,6 @@ export default async function QuestionPage({ params }: PageProps) {
 
   return (
     <div>
-      {/* Page header */}
       <div className="page-header">
         <div className="container">
           <Link href="/" className="back-link" aria-label="Back to company index">
@@ -79,15 +68,21 @@ export default async function QuestionPage({ params }: PageProps) {
                   </span>
                 </p>
                 {question.leetcode_url && (
-                  <CapsuleAction
-                    variant="gold"
+                  <GlowButton
+                    size="sm"
+                    radius={999}
+                    tint="#ffffff"
+                    tintOpacity={0.045}
+                    blur={12}
+                    textColor="#FFFFFF"
+                    lineColor="#BE830E"
+                    baseColor="#BF872B"
                     href={question.leetcode_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="panel-lc-btn panel-lc-btn--compact"
                   >
                     Open on LeetCode ↗
-                  </CapsuleAction>
+                  </GlowButton>
                 )}
               </div>
             </div>
@@ -95,7 +90,6 @@ export default async function QuestionPage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* Company table */}
       <div className="container company-page-body">
         <table className="question-company-table" aria-label={`Companies that asked ${question.title}`}>
           <thead>

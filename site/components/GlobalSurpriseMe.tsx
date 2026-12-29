@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ProblemPanel from './ProblemPanel';
-import CapsuleAction from './CapsuleAction';
+import GlowButton from './GlowButton';
 import { getQuestionTopics } from '@/lib/question-topics';
 import { pickSurpriseOpener } from '@/lib/satire';
 
@@ -80,17 +80,24 @@ export default function GlobalSurpriseMe() {
         <div className="global-surprise-copy">
           <h2>Feeling unreasonably confident?</h2>
         </div>
-        <CapsuleAction
-          variant="gold"
+        <GlowButton
+          size="md"
+          radius={999}
+          tint="#ffffff"
+          tintOpacity={0.045}
+          blur={12}
+          textColor="#F5F5F7"
+          lineColor="#BE830E"
+          baseColor="#BF872B"
           type="button"
-          className="surprise-btn global-surprise-btn"
+          className="global-surprise-btn"
           onClick={surpriseMe}
           disabled={loading}
-          ariaBusy={loading}
+          aria-busy={loading}
           title="Statistically more likely to ruin your evening"
         >
           {loading ? 'Choosing your fate…' : 'Surprise me'}
-        </CapsuleAction>
+        </GlowButton>
         {error && (
           <p className="global-surprise-error" role="alert">
             Even the randomizer refused to hurt you. Please try again.

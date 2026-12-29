@@ -10,7 +10,50 @@ export default function AboutPage() {
     <div className="container about-page">
       <header className="about-hero">
         <p className="about-eyebrow">About</p>
-        <h1>ByCompany</h1>
+        <h1 className="about-wordmark-heading">
+          <span className="sr-only">ByCompany</span>
+          <svg
+            className="about-wordmark"
+            viewBox="0 0 460 118"
+            aria-hidden="true"
+            overflow="visible"
+          >
+            <defs>
+              <mask
+                id="about-bycompany-mask"
+                maskUnits="userSpaceOnUse"
+                x="-40"
+                y="-40"
+                width="600"
+                height="210"
+              >
+                <text x="2" y="78" fill="#FFFFFF" className="about-wordmark-text">
+                  ByCompany
+                </text>
+              </mask>
+              <linearGradient id="about-bycompany-shine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="32%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.95" />
+                <stop offset="68%" stopColor="#FFFFFF" stopOpacity="0" />
+                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <text x="2" y="78" fill="#BE830E" className="about-wordmark-text">
+              ByCompany
+            </text>
+            <g mask="url(#about-bycompany-mask)">
+              <rect
+                className="about-wordmark-sweep"
+                x="-280"
+                y="-30"
+                width="260"
+                height="190"
+                fill="url(#about-bycompany-shine)"
+              />
+            </g>
+          </svg>
+        </h1>
         <p className="about-lead">
           A focused, community-maintained index of interview question trends by company.
         </p>

@@ -1,11 +1,5 @@
 'use client';
 
-/**
- * CompareClient — client component for the Compare page.
- * Lets the user pick two companies and shows the intersection of their question lists.
- * Fetches the full companies.json lazily (module-level cache, loaded once per session).
- */
-
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import CompanyLogo from '@/components/CompanyLogo';
 import DifficultyBadge from '@/components/DifficultyBadge';
@@ -30,7 +24,6 @@ interface CompanyFull extends CompanyIndex {
   questions: Question[];
 }
 
-// Module-level loader — full JSON loaded once per session, retried after a failure
 const getCompanyData = createCompanyDataLoader(url => fetch(url));
 
 export default function CompareClient({ companies }: { companies: CompanyIndex[] }) {
@@ -41,7 +34,6 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
   const [loading, setLoading]   = useState(false);
   const [error, setError]       = useState(false);
 
-  // Fetch full question lists when both companies are selected
   useEffect(() => {
     let ignore = false;
     if (!companyA || !companyB) {
@@ -77,7 +69,6 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
     return () => { ignore = true; };
   }, [companyA, companyB]);
 
-  // Intersection: questions asked by both companies
   const overlap = useMemo(() => {
     if (!fullA || !fullB) return [];
     const bMap = new Map(fullB.questions.map(q => [q.id, q]));
@@ -203,7 +194,6 @@ export default function CompareClient({ companies }: { companies: CompanyIndex[]
   );
 }
 
-/* ── Company Picker ── */
 function CompanyPicker({
   label,
   companies,
@@ -249,7 +239,6 @@ function CompanyPicker({
     setIsOpen(res.length > 0);
   }, [exclude]);
 
-  // Click-outside to close
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {

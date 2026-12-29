@@ -1,0 +1,31 @@
+:root {
+  --hero-cursor-size: 30px;
+  --hero-cursor-grow: 110px;
+  --hero-cursor-stiffness: 910;
+  --hero-cursor-damping: .74;
+  --hero-cursor-pull: .22;
+  --hero-cursor-stretch: .5;
+  --hero-cursor-color: #fff;
+}
+.hero-cursor {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 2147483000;
+  pointer-events: none; mix-blend-mode: difference; opacity: 0;
+  transition: opacity .22s cubic-bezier(.2, 0, 0, 1);
+  will-change: transform;
+}
+.hero-cursor.is-on { opacity: 1; }
+.hero-cursor-disc {
+  position: absolute; left: 0; top: 0; display: block;
+  background: var(--hero-cursor-color); will-change: transform;
+  backface-visibility: hidden;
+  width: var(--hero-cursor-grow); height: var(--hero-cursor-grow);
+  margin: calc(var(--hero-cursor-grow) / -2) 0 0 calc(var(--hero-cursor-grow) / -2);
+  border-radius: 50%;
+  transform: scale(0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-cursor-live, .hero-cursor-live * { cursor: none !important; }
+  [data-hero-cursor="none"],
+  [data-hero-cursor="none"] * { cursor: auto !important; }
+}
+@media not all and (pointer: fine) { .hero-cursor { display: none; } }

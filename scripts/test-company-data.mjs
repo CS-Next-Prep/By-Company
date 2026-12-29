@@ -1,5 +1,3 @@
-// Unit tests for site/lib/company-data.ts.
-// Needs a Node.js that strips TypeScript types (22.18+): `node scripts/test-company-data.mjs`
 import assert from 'node:assert/strict';
 import { createCompanyDataLoader } from '../site/lib/company-data.ts';
 

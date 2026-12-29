@@ -1,0 +1,41 @@
+.site-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(1.75rem, 3.5vw, 3rem);
+  background: transparent;
+  overflow-x: clip;
+}
+
+.site-footer-mark {
+  position: relative;
+  width: 100%;
+  padding-top: 0.5rem;
+  padding-bottom: 0.25rem;
+  overflow: hidden;
+  contain: layout paint;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.site-footer-mark-inner {
+  width: 100%;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+
+.site-footer-mark-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-mark-inner {
+    transform: none !important;
+    will-change: auto;
+  }
+}

@@ -1,13 +1,3 @@
-/**
- * generate-index.mjs — extracts compact indexes from companies.json.
- *
- * The full companies.json is used at build time only. The compact indexes
- * served by the frontend keep the home page fast while providing the data
- * needed for company and global Surprise Me actions.
- *
- * AGENTS.md Section 3.1: "must load and be usable in under 1 second on slow connection"
- */
-
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -52,8 +42,6 @@ function questionId(question) {
   return Number.isFinite(question.id) ? question.id : 0;
 }
 
-// A frequency of zero means that the source did not provide a useful signal.
-// Giving that entry a unit contribution implements the agreed question-count fallback.
 function companyWeight(company) {
   return company.questions.reduce(
     (sum, question) => sum + (Number.isFinite(question.frequency) && question.frequency > 0 ? question.frequency : 1),
@@ -105,8 +93,6 @@ for (const company of data.companies) {
 const globalQuestions = [...questionAggregates.values()]
   .map(question => ({
     ...question,
-    // Log scaling preserves randomness while preventing a few ubiquitous
-    // questions from making the rest of the dataset practically unreachable.
     finalWeight: Math.log1p(question.questionWeight),
   }))
   .sort((a, b) => b.finalWeight - a.finalWeight || a.title.localeCompare(b.title));
@@ -137,10 +123,10 @@ fs.writeFileSync(QUESTIONS_OUTPUT, JSON.stringify({ questions }), 'utf8');
 
 const companySize = fs.statSync(COMPANIES_OUTPUT).size;
 const globalSize = fs.statSync(GLOBAL_OUTPUT).size;
-console.log(`✅ Compact company index written: ${COMPANIES_OUTPUT}`);
+console.log(`Compact company index written: ${COMPANIES_OUTPUT}`);
 console.log(`   Size: ${(companySize / 1024).toFixed(1)} KB`);
 console.log(`   Companies: ${index.totalCompanies}`);
-console.log(`✅ Global Surprise Me index written: ${GLOBAL_OUTPUT}`);
+console.log(`Global Surprise Me index written: ${GLOBAL_OUTPUT}`);
 console.log(`   Size: ${(globalSize / 1024).toFixed(1)} KB`);
 console.log(`   Unique questions: ${globalQuestions.length}`);
 console.log('\nTop 20 global Surprise Me questions by finalWeight:');

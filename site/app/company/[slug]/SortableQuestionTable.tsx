@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 
 import DifficultyBadge from '@/components/DifficultyBadge';
 import ProblemPanel from '@/components/ProblemPanel';
-import CapsuleAction from '@/components/CapsuleAction';
+import GlowButton from '@/components/GlowButton';
 import type { Question } from '@/lib/types';
 import { getQuestionTopics } from '@/lib/question-topics';
 import { pickSurpriseOpener } from '@/lib/satire';
@@ -58,7 +58,6 @@ export default function SortableQuestionTable({
     let arr = questionsWithTopics;
     if (diffFilter.size > 0) arr = arr.filter(q => diffFilter.has(q.difficulty as Difficulty));
     if (topicFilter.size > 0) arr = arr.filter(q => q.topics.some(t => topicFilter.has(t)));
-    // Default: sort by frequency descending
     return [...arr].sort((a, b) => b.frequency - a.frequency);
   }, [questionsWithTopics, diffFilter, topicFilter]);
 
@@ -71,8 +70,6 @@ export default function SortableQuestionTable({
 
   const closePanel = useCallback(() => setActive(null), []);
 
-  // Some mobile browsers do not reliably synthesize click events for table rows
-  // after a touch gesture. Activate the same action explicitly at touch end.
   const activateQuestion = useCallback((q: QuestionWithTopics) => {
     openPanel(q);
   }, [openPanel]);
@@ -85,7 +82,6 @@ export default function SortableQuestionTable({
 
   return (
     <>
-      {/* Filter bar — difficulty + topic chips */}
       <div className="filter-bar" role="group" aria-label="Filter questions">
         <span className="filter-group-label">Difficulty</span>
         {(['Easy', 'Medium', 'Hard'] as Difficulty[]).map(d => (
@@ -125,17 +121,23 @@ export default function SortableQuestionTable({
           </button>
         )}
 
-        {/* Surprise Me — opens a random question from the current filtered list */}
-        <CapsuleAction
-          variant="gold"
+        <GlowButton
+          size="sm"
+          radius={999}
+          tint="#ffffff"
+          tintOpacity={0.045}
+          blur={12}
+          textColor="#F5F5F7"
+          lineColor="#BE830E"
+          baseColor="#BF872B"
           type="button"
-          className="surprise-btn"
+          className="company-surprise-btn"
           onClick={surpriseMe}
           onTouchEnd={e => { e.preventDefault(); surpriseMe(); }}
           title="Pick a random question to humble yourself"
         >
           Surprise me
-        </CapsuleAction>
+        </GlowButton>
 
         <span className="filter-count-badge" aria-live="polite">
           {visible.length} of {questions.length}
@@ -233,8 +235,6 @@ export default function SortableQuestionTable({
         )}
       </div>
 
-      {/* Right-side problem panel. Render at document.body so a mobile
-          overflow/stacking context cannot clip or hide the fixed panel. */}
       {active && typeof document !== 'undefined' && createPortal(
         <ProblemPanel
           questionId={active.question.id}

@@ -1,9 +1,3 @@
-/**
- * Client-side loader for the full companies.json dataset.
- * The file is large, so it is fetched lazily and cached for the session. A failed
- * request is not cached: the next call retries instead of replaying the rejection.
- */
-
 export interface CompanyDataQuestion {
   id: number;
   title: string;
@@ -32,7 +26,6 @@ export type CompanyDataFetch = (url: string) => Promise<{
 
 const DATA_URL = '/data/companies.json';
 
-/** Return a loader that fetches companies.json at most once per successful session. */
 export function createCompanyDataLoader(fetchImpl: CompanyDataFetch) {
   let dataCache: Promise<CompaniesDataResponse> | null = null;
 

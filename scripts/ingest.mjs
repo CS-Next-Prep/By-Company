@@ -1,23 +1,3 @@
-/**
- * ingest.mjs — one-time, re-runnable data pipeline for CS-Next ByCompany site.
- *
- * Source: snehasishroy/leetcode-companywise-interview-questions (snapshot July 2026, most recent)
- * Data is fully static — this script runs at build time, never at request time.
- *
- * Output schema per question:
- *   { id, title, difficulty, frequency, leetcode_url }
- *
- * Output per company (companies.json):
- *   { slug, displayName, logo, questionCount, questions[] }
- *
- * Logos: fetched from logo.clearbit.com (fallback: favicon, then monogram flag)
- * and cached to /site/public/logos/<slug>.png at ingestion time.
- *
- * AGENTS.md Section 3.2: MUST self-host logos; MUST NOT hot-link at runtime.
- * AGENTS.md Section 3.3: MUST NOT reproduce LeetCode problem statements — title/difficulty/url/frequency only.
- * AGENTS.md Section 5: MUST NOT scrape leetcode.com directly.
- */
-
 import fs from 'fs';
 import path from 'path';
 import { createWriteStream } from 'fs';
@@ -32,22 +12,14 @@ const LOGOS_DIR = path.join(ROOT, 'site', 'public', 'logos');
 const OUTPUT_DIR = path.join(ROOT, 'site', 'public', 'data');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'companies.json');
 
-// GitHub raw base — using the primary source (July 2026 snapshot)
 const GITHUB_API_BASE = 'https://api.github.com/repos/snehasishroy/leetcode-companywise-interview-questions/contents';
 const RAW_BASE = 'https://raw.githubusercontent.com/snehasishroy/leetcode-companywise-interview-questions/master';
 
-// Rate-limit awareness: GitHub API allows 60 unauthenticated req/hour.
-// We use raw.githubusercontent.com for CSV files (no auth limit).
-const DELAY_MS = 50; // Small delay between requests
+const DELAY_MS = 50;
 
 fs.mkdirSync(LOGOS_DIR, { recursive: true });
 fs.mkdirSync(OUTPUT_DIR, { recursive: true });
 
-/**
- * Build request headers for fetchText().
- * Only sends GITHUB_TOKEN to https://api.github.com so credentials are never
- * leaked to raw.githubusercontent.com or cross-origin redirects.
- */
 function getRequestHeaders(url) {
   const headers = {
     'User-Agent': 'CS-Next-ByCompany-Ingest/1.0',
@@ -65,15 +37,11 @@ function getRequestHeaders(url) {
       }
     }
   } catch {
-    // Let the HTTP client report malformed URLs.
   }
 
   return headers;
 }
 
-/**
- * Fetch text from a URL, following redirects.
- */
 function fetchText(url) {
   return new Promise((resolve, reject) => {
     const proto = url.startsWith('https') ? https : http;
@@ -107,9 +75,6 @@ function fetchText(url) {
   });
 }
 
-/**
- * Fetch a binary URL and save to dest file path.
- */
 function fetchBinary(url, destPath) {
   return new Promise((resolve, reject) => {
     const proto = url.startsWith('https') ? https : http;
@@ -135,10 +100,6 @@ function fetchBinary(url, destPath) {
   });
 }
 
-/**
- * Parse CSV text into array of row objects.
- * Handles quoted fields with commas inside.
- */
 function parseCsv(text) {
   const lines = text.trim().split('\n');
   if (lines.length < 2) return [];
@@ -184,12 +145,7 @@ function parseCsvRow(line) {
   return result;
 }
 
-/**
- * Convert company folder name to a display name.
- * e.g. "american-express" → "American Express"
- */
 function toDisplayName(slug) {
-  // Special cases for well-known acronyms
   const overrides = {
     'ibm': 'IBM', 'amd': 'AMD', 'jpmorgan': 'JPMorgan',
     'adp': 'ADP', 'sap': 'SAP', 'hpe': 'HPE', 'vmware': 'VMware',
@@ -207,47 +163,35 @@ function toDisplayName(slug) {
     .join(' ');
 }
 
-/**
- * Attempt to fetch and cache a company logo.
- * Strategy: Clearbit → Google favicon → skip (monogram fallback in UI).
- * AGENTS.md Section 3.2: MUST self-host fetched logos.
- */
 async function fetchLogo(slug, displayName) {
   const destPng = path.join(LOGOS_DIR, `${slug}.png`);
   const destSvg = path.join(LOGOS_DIR, `${slug}.svg`);
   
-  // Already cached — skip
   if (fs.existsSync(destPng) || fs.existsSync(destSvg)) {
     return fs.existsSync(destPng) ? `/logos/${slug}.png` : `/logos/${slug}.svg`;
   }
   
-  // Build domain guess from slug
   const domainGuess = slug.replace(/-/g, '') + '.com';
   const altDomainGuess = slug.replace(/-inc$/, '').replace(/-/g, '') + '.com';
   
-  // 1. Try Clearbit logo API (high-quality PNG)
   const clearbitCandidates = [
     `https://logo.clearbit.com/${domainGuess}?size=128`,
     `https://logo.clearbit.com/${altDomainGuess}?size=128`,
-    // Special slug→domain mappings for common mismatches
     ...getSpecialDomains(slug),
   ].filter(Boolean);
   
   for (const url of clearbitCandidates) {
     try {
       await fetchBinary(url, destPng);
-      // Verify it's actually an image (>500 bytes)
       const stat = fs.statSync(destPng);
       if (stat.size > 500) {
         return `/logos/${slug}.png`;
       }
       fs.unlinkSync(destPng);
     } catch (e) {
-      // try next
     }
   }
   
-  // 2. Try Google favicon (fallback, lower quality but broad coverage)
   try {
     const faviconUrl = `https://www.google.com/s2/favicons?domain=${domainGuess}&sz=64`;
     await fetchBinary(faviconUrl, destPng);
@@ -257,16 +201,11 @@ async function fetchLogo(slug, displayName) {
     }
     fs.unlinkSync(destPng);
   } catch (e) {
-    // no favicon
   }
   
-  // No logo found — UI will use monogram fallback
   return null;
 }
 
-/**
- * Special-case domain mappings for slugs that don't map cleanly to .com domains.
- */
 function getSpecialDomains(slug) {
   const map = {
     'google': ['https://logo.clearbit.com/google.com?size=128'],
@@ -362,11 +301,10 @@ async function sleep(ms) {
 }
 
 async function main() {
-  console.log('🚀 CS-Next ByCompany ingest starting...');
-  console.log('📡 Source: snehasishroy/leetcode-companywise-interview-questions (July 2026)');
+  console.log('CS-Next ByCompany ingest starting...');
+  console.log('Source: snehasishroy/leetcode-companywise-interview-questions (July 2026)');
   
-  // Step 1: Get the list of company directories from GitHub API
-  console.log('\n📂 Fetching company directory list...');
+  console.log('\nFetching company directory list...');
   let contents;
   try {
     const json = await fetchText(GITHUB_API_BASE);
@@ -376,13 +314,12 @@ async function main() {
     process.exit(1);
   }
   
-  // Filter to only directories (skip files like README.md, .gitignore)
   const companyDirs = contents
     .filter(item => item.type === 'dir')
     .map(item => item.name)
     .sort();
   
-  console.log(`✅ Found ${companyDirs.length} company directories`);
+  console.log(`Found ${companyDirs.length} company directories`);
   
   const companies = [];
   const errors = [];
@@ -393,21 +330,19 @@ async function main() {
     
     process.stdout.write(`  [${i + 1}/${companyDirs.length}] ${displayName}... `);
     
-    // Step 2: Fetch the all.csv for this company
     const csvUrl = `${RAW_BASE}/${slug}/all.csv`;
     let csvText;
     try {
       csvText = await fetchText(csvUrl);
     } catch (e) {
-      console.log(`⚠️  no all.csv (${e.message})`);
+      console.log(`WARN: no all.csv (${e.message})`);
       errors.push({ slug, error: e.message });
       continue;
     }
     
-    // Step 3: Parse CSV → normalize to our schema
     const rows = parseCsv(csvText);
     if (rows.length === 0) {
-      console.log('⚠️  empty CSV');
+      console.log('WARN: empty CSV');
       continue;
     }
     
@@ -421,7 +356,6 @@ async function main() {
         acceptance: parseFloat((row['Acceptance %'] || '0').replace('%', '')) || 0,
         leetcode_url: row['URL'] || '',
       }))
-      // Dedupe by problem ID (keep highest frequency)
       .reduce((map, q) => {
         const existing = map.get(q.id);
         if (!existing) {
@@ -434,15 +368,12 @@ async function main() {
       }, new Map());
 
     const questions = Array.from(questionMap.values())
-      // Sort by frequency desc
       .sort((a, b) => b.frequency - a.frequency);
     
-    // Step 4: Fetch and cache logo
     let logoPath = null;
     try {
       logoPath = await fetchLogo(slug, displayName);
     } catch (e) {
-      // Logo fetch failure is non-fatal — UI shows monogram
     }
     
     companies.push({
@@ -453,14 +384,11 @@ async function main() {
       questions,
     });
     
-    console.log(`✅ ${questions.length} questions${logoPath ? ', logo cached' : ', no logo'}`);
+    console.log(`${questions.length} questions${logoPath ? ', logo cached' : ', no logo'}`);
     
-    // Small delay to be polite to servers
     await sleep(DELAY_MS);
   }
   
-  // Step 5: Write output JSON
-  // Sort companies alphabetically by displayName
   companies.sort((a, b) => a.displayName.localeCompare(b.displayName));
   
   const output = {
@@ -473,13 +401,13 @@ async function main() {
   
   fs.writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2), 'utf8');
   
-  console.log('\n🎉 Ingest complete!');
+  console.log('\nIngest complete.');
   console.log(`   Companies: ${companies.length}`);
   console.log(`   Errors/skipped: ${errors.length}`);
   console.log(`   Output: ${OUTPUT_FILE}`);
   
   if (errors.length > 0) {
-    console.log('\n⚠️  Errors:');
+    console.log('\nErrors:');
     errors.forEach(e => console.log(`   ${e.slug}: ${e.error}`));
   }
 }
