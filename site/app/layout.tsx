@@ -3,6 +3,7 @@ import "./globals.css";
 import "./capsule-nav.css";
 import "./hero-cursor.css";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import ScrollReveal from "@/components/ScrollReveal";
 import AmbientBackdrop from "@/components/AmbientBackdrop";
 import { getAllCompanies } from "@/lib/data";
@@ -67,6 +68,7 @@ export default function RootLayout({
         </a>
 
         <main id="main-content">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );
